@@ -121,6 +121,7 @@ Switching the backup profile to **Original device (Disabled)** restores your phy
 
 ### 🌐 Universal GmsCore / MicroG Integration
 * **Non-Root Operation:** Runs without proprietary Google Play Services using configurable package names (`app.morphe.android.apps.photos`, official package, or clone variant).
+* **Morphe MicroG 8+:** Uses Morphe MicroG's new GmsCore package, `app.morphe.android.gms`.
 * **Push, Auth & Dynamic Links:** Spoofs Chime/GNP protobuf application IDs and FIS headers, restores `photos.app.goo.gl` HTTPS redirect resolution, disables Play Store updates when keeping the official package name, and synchronizes high-res account avatars.
 
 ---

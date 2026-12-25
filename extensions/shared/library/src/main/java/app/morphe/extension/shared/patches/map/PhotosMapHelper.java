@@ -21,7 +21,7 @@ import app.morphe.extension.shared.diagnostics.SafeLog;
 
 @SuppressWarnings("unused")
 public class PhotosMapHelper {
-    private static final String GMS_CORE_PACKAGE_NAME = "app.revanced.android.gms";
+    private static final String GMS_CORE_PACKAGE_NAME = "app.morphe.android.gms";
 
     private static volatile Boolean sMapStyleAvailable = null;
 

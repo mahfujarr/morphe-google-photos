@@ -270,7 +270,7 @@ public final class SessionLogManager {
     private static String checkGmsCoreStatus() {
         if (sContext == null) return "Context not available";
         PackageManager pm = sContext.getPackageManager();
-        String[] packages = {"app.revanced.android.gms", "com.google.android.gms", "org.microg.gms.core"};
+        String[] packages = {"app.morphe.android.gms", "app.revanced.android.gms", "com.google.android.gms", "org.microg.gms.core"};
         for (String pkg : packages) {
             try {
                 PackageInfo pi = pm.getPackageInfo(pkg, 0);
