@@ -1,3 +1,9 @@
+## [1.0.1](https://github.com/mahfujarr/morphe-google-photos/compare/v1.0.0...v1.0.1) (2026-12-25)
+
+### 🐛 Bug Fixes
+
+* **Google Photos:** update Morphe repository link ([9956c07](https://github.com/mahfujarr/morphe-google-photos/commit/9956c07e94f511e6da158449c605cc5bedb925c8))
+
 ## 1.0.0 (2026-12-25)
 
 ### 🐛 Bug Fixes
