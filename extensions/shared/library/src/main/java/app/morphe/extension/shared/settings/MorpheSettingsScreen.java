@@ -67,7 +67,7 @@ import app.morphe.extension.shared.patches.toolkit.ToolkitBindings;
 public final class MorpheSettingsScreen {
 
     private static final String MORPHE_VERSION = "v" + Utils.getPatchesReleaseVersion();
-    private static final String GITHUB_URL = "https://github.com/Akash-Sriram/morphe-google-photos";
+    private static final String GITHUB_URL = "https://github.com/mahfujarr/morphe-google-photos";
     private static final ExecutorService STATS_EXEC = Executors.newSingleThreadExecutor();
 
     private MorpheSettingsScreen() {}
