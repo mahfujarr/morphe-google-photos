@@ -69,6 +69,7 @@ outputs/
 !.env.example
 
 # Local assistant state and generated working notes
+.vscode/
 .agents/
 .codex/
 .claude/
@@ -84,3 +85,7 @@ docs/DEVICE_SECURITY_TEST_REPORT.md
 morphe-data/
 *.hprof
 *.heapdump
+
+# Generated Kotlin/Java build output
+patches/bin/
+patches/stub/bin/

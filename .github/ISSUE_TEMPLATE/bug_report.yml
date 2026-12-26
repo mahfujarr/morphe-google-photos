@@ -10,7 +10,7 @@ body:
 
         Before creating a new bug report, please ensure:
         - You are using the latest **[Morphe MicroG-RE](https://github.com/MorpheApp/MicroG-RE/releases)**. Official ReVanced GmsCore is **not supported** and causes map crashes (Issue #67).
-        - **Do not submit a duplicate bug report**: Search for existing bug reports [here](https://github.com/Akash-Sriram/morphe-google-photos/issues?q=is%3Aissue).
+        - **Do not submit a duplicate bug report**: Search for existing bug reports [here](https://github.com/mahfujarr/morphe-google-photos/issues?q=is%3Aissue).
 
   - type: dropdown
     id: gmscore_source

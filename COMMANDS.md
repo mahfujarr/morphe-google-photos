@@ -32,23 +32,23 @@ Validates code changes and imports without packaging full DEX.
 ### Trigger a Patch Release (`1.0.0` → `1.0.1`)
 Automatically cuts a release, generates release notes, and triggers the downstream APK builder.
 ```bash
-gh workflow run release.yml --repo Akash-Sriram/morphe-google-photos -f release_type=patch
+gh workflow run release.yml --repo mahfujarr/morphe-google-photos -f release_type=patch
 ```
 
 ### Trigger a Minor Release (`1.0.0` → `1.1.0`)
 ```bash
-gh workflow run release.yml --repo Akash-Sriram/morphe-google-photos -f release_type=minor
+gh workflow run release.yml --repo mahfujarr/morphe-google-photos -f release_type=minor
 ```
 
 ### Trigger with Custom Version Tag
 ```bash
-gh workflow run release.yml --repo Akash-Sriram/morphe-google-photos -f custom_tag=1.1.0
+gh workflow run release.yml --repo mahfujarr/morphe-google-photos -f custom_tag=1.1.0
 ```
 
 ### Monitor Release Progress
 ```bash
-gh run list --repo Akash-Sriram/morphe-google-photos -L 1
-gh run watch --repo Akash-Sriram/morphe-google-photos
+gh run list --repo mahfujarr/morphe-google-photos -L 1
+gh run watch --repo mahfujarr/morphe-google-photos
 ```
 
 ---
@@ -114,15 +114,15 @@ Inspect `phenotype.xml` inside `extensions/shared/library/src/main/assets/phenot
 
 ### Check Dependabot Security Alerts
 ```bash
-gh api repos/Akash-Sriram/morphe-google-photos/dependabot/alerts --jq '.[] | select(.state == "open") | {pkg: .dependency.package.name, severity: .security_advisory.severity, summary: .security_advisory.summary}'
+gh api repos/mahfujarr/morphe-google-photos/dependabot/alerts --jq '.[] | select(.state == "open") | {pkg: .dependency.package.name, severity: .security_advisory.severity, summary: .security_advisory.summary}'
 ```
 
 ### List Open Pull Requests
 ```bash
-gh pr list --repo Akash-Sriram/morphe-google-photos
+gh pr list --repo mahfujarr/morphe-google-photos
 ```
 
 ### Merge a Dependabot PR
 ```bash
-gh pr merge <PR_NUMBER> --repo Akash-Sriram/morphe-google-photos --squash --delete-branch
+gh pr merge <PR_NUMBER> --repo mahfujarr/morphe-google-photos --squash --delete-branch
 ```

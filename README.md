@@ -1,4 +1,3 @@
 > **Credits**
-> This project was originally created and maintained by **[Akash Shriram](https://github.com/Akash-Sriram)**.
-> All existing work and features belong to the original project.
-> I only updated it to add **Morphe MicroG 8.00** support after he archived the repository.
+> This project is maintained by **[Mahfujar Rahman](https://github.com/mahfujarr)**.
+> The project preserves the original contributors and upstream history while continuing active maintenance under this repository.
