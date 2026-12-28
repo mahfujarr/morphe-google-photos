@@ -17,12 +17,18 @@ class DevTests(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 ci.source()
 
+    def test_apkmirror_success_stops_downloads(self):
+        version = "8.10.0.2"
+        with patch.object(ci, "fetch", return_value=version) as fetch:
+            self.assertEqual(ci.source(version), version)
+            fetch.assert_called_once_with("APKMirror", ci.SOURCES["APKMirror"], version)
+
     def test_download_fallback_keeps_version(self):
         version = "8.10.0.2"
         with patch.object(ci, "fetch", side_effect=[ValueError("bundle"), version]) as fetch:
             self.assertEqual(ci.source(version), version)
             self.assertEqual([(c.args[0], c.args[2]) for c in fetch.call_args_list],
-                             [("Uptodown", version), ("APKMirror", version)])
+                             [("APKMirror", version), ("Uptodown", version)])
 
     def test_version_order(self):
         self.assertEqual(ci.latest(["8.9.0.99", "8.10.0.1", "9.0.0.2 beta"]), "8.10.0.1")

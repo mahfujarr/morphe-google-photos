@@ -31,7 +31,7 @@ The experimental workflow runs on pushes to `dev`. To check again without anothe
 
 It compares APKMirror and Uptodown and checks issues before downloading the newest four-part Photos version. An open issue or one closed as not planned blocks that exact version or a matching series such as `8.5` in its title or body. Close a resolved issue as completed to allow a retry.
 
-The workflow tries Uptodown first for downloads, then APKMirror for the same version. It verifies the APK signer, package, version and arm64 support. It adds an experimental target locally, builds with a dev version override and tests every patch. Patch failures open an issue with the run logs. Download and build errors stay in Actions.
+The workflow tries APKMirror first for downloads, then Uptodown for the same version. It verifies the APK signer, package, version and arm64 support. It adds an experimental target locally, builds with a dev version override and tests every patch. Patch failures open an issue with the run logs. Download and build errors stay in Actions.
 
 Only the MPP goes into a GitHub pre-release. The workflow updates `patches-bundle.json` on `dev` after publication. Test on a device before promoting a version.
 

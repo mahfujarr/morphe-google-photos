@@ -10,8 +10,8 @@ import sys
 COMPAT = Path("patches/src/main/kotlin/app/morphe/patches/shared/compat/AppCompatibilities.kt")
 PACKAGE = "com.google.android.apps.photos"
 SOURCES = {
-    "Uptodown": "https://google-photos.en.uptodown.com/android",
     "APKMirror": "https://www.apkmirror.com/apk/google-inc/photos/",
+    "Uptodown": "https://google-photos.en.uptodown.com/android",
 }
 VERSION = r"\d+\.\d+\.\d+\.\d+"
 
