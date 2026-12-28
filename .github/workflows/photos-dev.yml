@@ -1,0 +1,127 @@
+name: Photos dev compatibility
+
+on:
+  push:
+    branches: [dev]
+
+concurrency:
+  group: photos-dev
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  packages: read
+  issues: write
+
+jobs:
+  check:
+    if: github.ref == 'refs/heads/dev' && github.repository == 'mahfujarr/morphe-google-photos'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: dev
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Prepare dev checkout
+        run: |
+          python3 -B -m unittest discover -b -s .github/scripts -p 'test_photos_dev.py'
+          echo "SCRIPT=.github/scripts/photos_dev.py" >> "$GITHUB_ENV"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+
+      - uses: actions/checkout@v7
+        with:
+          repository: mahfujarr/patchpile
+          ref: 3bac758ae35e73be1a3b8bec0107f07ebee145ea
+          path: stock-source
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7
+      - name: Detect new Photos and check issues
+        id: candidate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          uv sync --project stock-source --frozen --python 3.15
+          PYTHONPATH=stock-source stock-source/.venv/bin/python "$SCRIPT" detect
+
+      - uses: actions/setup-java@v6
+        if: steps.candidate.outputs.photos
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Download and verify stock APK
+        if: steps.candidate.outputs.photos
+        env:
+          PHOTOS: ${{ steps.candidate.outputs.photos }}
+          DEV: ${{ steps.candidate.outputs.dev }}
+        run: |
+          PYTHONPATH=stock-source stock-source/.venv/bin/python "$SCRIPT" download
+          tools="$ANDROID_HOME/build-tools/36.0.0"
+          "$tools/apksigner" verify --print-certs stock.apk > signer.txt
+          grep -E '^Signer .*certificate SHA-256 digest: 5aad2bee6db95d17e05a08d7d1e64c10a1511879154483916b6ae6c7fd9cb0c6$' signer.txt
+          "$tools/aapt" dump badging stock.apk > badging.txt
+          head -1 badging.txt | grep -F "package: name='com.google.android.apps.photos'" | grep -F "versionName='$PHOTOS'"
+          grep '^native-code:' badging.txt | grep -F "'arm64-v8a'"
+          curl -fsSL --retry 3 https://github.com/MorpheApp/morphe-desktop/releases/download/v2.9.0/morphe-desktop-2.9.0-all.jar -o cli.jar
+          echo '3da858a137836cf0c98499183320d8689a4df90c7fc62e560156ff6c9d4b54bd  cli.jar' | sha256sum -c -
+          python3 "$SCRIPT" prepare
+
+      - name: Build candidate and run regression checks
+        if: steps.candidate.outputs.photos
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          DEV: ${{ steps.candidate.outputs.dev }}
+        run: |
+          for suite in security fixes toolkit bugfinder; do sh "tests/$suite/run.sh"; done
+          ./gradlew -Pversion="$DEV" :patches:test :patches:buildAndroid :extensions:shared:library:compileDebugJavaWithJavac :extensions:shared:library:lintDebug generatePatchesList
+          sh tests/contract/run.sh
+
+      - name: Test every patch on the new APK
+        id: compatibility
+        if: steps.candidate.outputs.photos
+        shell: bash
+        env:
+          PHOTOS: ${{ steps.candidate.outputs.photos }}
+          DEV: ${{ steps.candidate.outputs.dev }}
+        run: |
+          mapfile -t optional < <(jq -r '.patches[] | select(.default == false) | .name' patches-list.json)
+          args=()
+          for patch in "${optional[@]}"; do args+=(-e "$patch"); done
+          java -jar cli.jar patch -p "patches/build/libs/patches-$DEV.mpp" "${args[@]}" \
+            -o patched.apk -r result.json stock.apk 2>&1 | tee patch.log
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify patched.apk
+          python3 "$SCRIPT" verify
+
+      - name: Report patch failure once
+        if: failure() && steps.compatibility.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PHOTOS: ${{ steps.candidate.outputs.photos }}
+          DEV: ${{ steps.candidate.outputs.dev }}
+        run: |
+          python3 "$SCRIPT" guard
+          gh issue create --title "Google Photos $PHOTOS compatibility failure" \
+            --body "Dev publication stopped. [View patch logs]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID). Close as completed to retry."
+
+      - name: Publish verified MPP and update dev only
+        if: success() && steps.compatibility.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PHOTOS: ${{ steps.candidate.outputs.photos }}
+          DEV: ${{ steps.candidate.outputs.dev }}
+        run: |
+          python3 "$SCRIPT" guard
+          git add patches/src/main/kotlin/app/morphe/patches/shared/compat/AppCompatibilities.kt patches-list.json patches-bundle.json
+          git commit -m "feat(photos): test Photos $PHOTOS in v$DEV"
+          gh auth setup-git
+          git tag "v$DEV"
+          git push origin "refs/tags/v$DEV"
+          gh release create "v$DEV" "patches/build/libs/patches-$DEV.mpp" \
+            --verify-tag --prerelease --latest=false --title "v$DEV" \
+            --notes "Experimental Photos $PHOTOS support. APK patching verified. Device testing pending."
+          git push origin HEAD:refs/heads/dev

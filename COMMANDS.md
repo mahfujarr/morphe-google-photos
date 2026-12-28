@@ -27,7 +27,13 @@ Validates code changes and imports without packaging full DEX.
 
 ## 2. Release Management (GitHub CLI)
 
-> **Note**: Releases are manual via `workflow_dispatch`. Commits to `main` do not auto-release.
+The experimental workflow runs on pushes to `dev`. To check again without another push, rerun the latest **Photos dev compatibility** run in GitHub Actions. There is no schedule during this trial. Stable releases remain manual.
+
+It compares APKMirror and Uptodown and checks issues before downloading the newest four-part Photos version. An open issue or one closed as not planned blocks that exact version or a matching series such as `8.5` in its title or body. Close a resolved issue as completed to allow a retry.
+
+The workflow tries Uptodown first for downloads, then APKMirror for the same version. It verifies the APK signer, package, version and arm64 support. It adds an experimental target locally, builds with a dev version override and tests every patch. Patch failures open an issue with the run logs. Download and build errors stay in Actions.
+
+Only the MPP goes into a GitHub pre-release. The workflow updates `patches-bundle.json` on `dev` after publication. Test on a device before promoting a version.
 
 ### Trigger a Patch Release (`1.0.0` → `1.0.1`)
 Automatically cuts a release, generates release notes, and triggers the downstream APK builder.
