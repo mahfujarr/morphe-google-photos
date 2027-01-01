@@ -18,6 +18,7 @@ $src_dir/requests/ExportSafety.java
 $src_dir/requests/TrustedGoogleMedia.java
 $src_dir/requests/MediaExport.java
 $src_dir/patches/toolkit/DedupBreaker.java
+$src_dir/patches/toolkit/ReflectionCache.java
 $src_dir/patches/toolkit/ToolkitBindings.java
 $src_dir/patches/toolkit/LocalOriginalStaging.java
 $src_dir/patches/toolkit/LibraryCarry.java
