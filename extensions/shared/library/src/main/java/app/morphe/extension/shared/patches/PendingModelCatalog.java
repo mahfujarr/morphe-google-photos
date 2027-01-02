@@ -19,12 +19,18 @@ final class PendingModelCatalog {
     private static final int BOOKKEEPING = 248813966;
     private static final Pattern ENTRY = Pattern.compile("<string name=\"[^\"]+\">([^<]+)</string>");
 
+    static boolean needsRepair(Context context) {
+        return context.getSharedPreferences(GROUPS, Context.MODE_PRIVATE).getAll().isEmpty()
+                || context.getSharedPreferences(FILES, Context.MODE_PRIVATE).getAll().isEmpty();
+    }
+
     static int register(Context context, Set<String> excluded, Map<String, String> filenames) {
         SharedPreferences groups = context.getSharedPreferences(GROUPS, Context.MODE_PRIVATE);
         SharedPreferences files = context.getSharedPreferences(FILES, Context.MODE_PRIVATE);
         SharedPreferences.Editor groupEditor = groups.edit();
         SharedPreferences.Editor fileEditor = files.edit();
         String owner = context.getPackageName();
+        boolean filesChanged = false;
         Set<String> added = new HashSet<>();
         long now = System.currentTimeMillis();
         Matcher entries = ENTRY.matcher(MddManifests.MANIFESTS.get(GROUPS + ".xml"));
@@ -33,21 +39,23 @@ final class PendingModelCatalog {
             if (excluded.contains(group.name) || group.name.contains("promo") || group.expired
                     || group.hashes.isEmpty() || !filenames.keySet().containsAll(group.hashes)) continue;
             String pending = group.key(owner, false);
-            if (groups.contains(pending) || groups.contains(group.key(owner, true)) || !added.add(pending)) continue;
+            if (groups.contains(group.key(owner, true)) || added.contains(pending)) continue;
             for (String hash : group.hashes) {
                 String key = hash + "|0";
                 if (!files.contains(key)) {
                     // SharedFile.file_name = 4, file_status = 5 (SUBSCRIBED, never DOWNLOAD_COMPLETE).
+                    filesChanged = true;
                     fileEditor.putString(key, new Message().text(4, filenames.get(hash)).number(5, 1).encode());
                 }
             }
-            groupEditor.putString(pending, group.data.encode());
+            if (!groups.contains(pending)) {
+                added.add(pending);
+                groupEditor.putString(pending, group.data.encode());
+            }
         }
-        if (!added.isEmpty()) {
-            // apply updates the in-process preferences immediately. Publish file references first.
-            fileEditor.apply();
-            groupEditor.apply();
-        }
+        // Publish missing file references first, even if only the shared file table was reset.
+        if (filesChanged) fileEditor.apply();
+        if (!added.isEmpty()) groupEditor.apply();
         return added.size();
     }
 

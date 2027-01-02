@@ -45,6 +45,18 @@ public final class PendingModelCatalogTest {
             byte[] decoded = Base64.getDecoder().decode((String) encoded);
             check(decoded[decoded.length - 2] == 40 && decoded[decoded.length - 1] == 1);
         }
+        // Fresh Photos installs can clear either or both tables after the initial registration.
+        check(!PendingModelCatalog.needsRepair(ctx));
+        Map<String, ?> priorFiles = files.getAll();
+        files.edit().clear().apply();
+        check(PendingModelCatalog.needsRepair(ctx));
+        check(PendingModelCatalog.register(ctx, excluded, names) == 0);
+        check(files.getAll().equals(priorFiles));
+        groups.edit().clear().apply();
+        files.edit().clear().apply();
+        check(PendingModelCatalog.needsRepair(ctx));
+        check(PendingModelCatalog.register(ctx, excluded, names) == added);
+        check(!PendingModelCatalog.needsRepair(ctx));
         String key = groups.getAll().keySet().iterator().next();
         byte[] completed = Base64.getDecoder().decode(key);
         completed[completed.length - 1] = 1;

@@ -2,6 +2,8 @@ package app.morphe.extension.shared.patches;
 
 import android.content.Context;
 import android.app.Activity;
+import android.app.Application;
+import android.os.Bundle;
 import android.app.Dialog;
 import android.graphics.Color;
 import android.graphics.Typeface;
@@ -385,6 +387,34 @@ public final class PhotosModelSeeder {
         }
     }
 
+    private static boolean observingEditors;
+
+    // HomeActivity.onCreate runs before MDD can finish its first-run metadata reset.
+    // Check again at editor entry, after onboarding and before the user requests a model.
+    private static synchronized void observeEditors(Application app) {
+        if (observingEditors) return;
+        app.registerActivityLifecycleCallbacks(new Application.ActivityLifecycleCallbacks() {
+            @Override public void onActivityCreated(Activity activity, Bundle state) {
+                if (!activity.getClass().getName().contains(".photos.photoeditor.")) return;
+                try {
+                    if (!isAutoDownloadEnabled(app) && PendingModelCatalog.needsRepair(app)) {
+                        int added = PendingModelCatalog.register(app, getExcludedGroups(), parseShaToFileMapping());
+                        Logger.printInfo(() -> "PhotosModelSeeder: Repaired editor catalog (" + added + " groups)");
+                    }
+                } catch (RuntimeException e) {
+                    Logger.printInfo(() -> "PhotosModelSeeder: Editor catalog unavailable: " + e.getClass().getSimpleName());
+                }
+            }
+            @Override public void onActivityStarted(Activity a) {}
+            @Override public void onActivityResumed(Activity a) {}
+            @Override public void onActivityPaused(Activity a) {}
+            @Override public void onActivityStopped(Activity a) {}
+            @Override public void onActivitySaveInstanceState(Activity a, Bundle state) {}
+            @Override public void onActivityDestroyed(Activity a) {}
+        });
+        observingEditors = true;
+    }
+
     public static void enableAndEnsureSeeded(Context context) {
         isModelPatchEnabled = true;
         if (context == null) return;
@@ -395,6 +425,7 @@ public final class PhotosModelSeeder {
 
         // 2. Fast synchronous manifest check & injection so shared prefs exist before background threads run
         ensureManifestsFast(appContext);
+        if (isBypassAutoDownload() && appContext instanceof Application app) observeEditors(app);
 
         // 3. Start dynamic asset download & full seeding on a low-priority background thread
         Thread worker = new Thread(() -> {
