@@ -1,3 +1,11 @@
+## [1.0.3](https://github.com/mahfujarr/morphe-google-photos/compare/v1.0.2...v1.0.3) (2027-01-02)
+
+### 🐛 Bug Fixes
+
+* **Google Photos:** protect Safe Offload originals, limit toolkit actions to selected items and fix trash on Photos 8.4 ([7154b58](https://github.com/mahfujarr/morphe-google-photos/commit/7154b58338451553ed3c8e9aa8e2b644224f4583))
+* **Google Photos:** restore Magic Eraser downloads on first launch ([84aa909](https://github.com/mahfujarr/morphe-google-photos/commit/84aa9096b812723270a65c3e88010376c9936f7e))
+* **Google Photos:** restore on-demand Magic Eraser downloads when AI auto-download is disabled ([65231d6](https://github.com/mahfujarr/morphe-google-photos/commit/65231d67db020562a0ad2f0d830266cb4e7c9ea0))
+
 ## [1.0.2](https://github.com/mahfujarr/morphe-google-photos/compare/v1.0.1...v1.0.2) (2026-12-27)
 
 ### 🐛 Bug Fixes
